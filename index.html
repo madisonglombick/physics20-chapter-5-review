@@ -3,179 +3,228 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Physics 20: Work, Energy & Power Review</title>
+    <title>Physics 20 Review Portal</title>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             color: black;
-            background-color: #f4f4f4;
+            background-color: #f0f2f5;
             display: flex;
             justify-content: center;
-            padding: 20px;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 30px;
         }
         #quiz-container {
             background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            max-width: 600px;
-            width: 100%;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 650px;
+            width: 90%;
+            border: 1px solid #000;
         }
-        .hidden { display: none; }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid black;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: black;
+        }
         .option-btn {
             display: block;
             width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            background: #fff;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            color: black;
+            border: 1px solid black;
+            border-radius: 6px;
             cursor: pointer;
             text-align: left;
-            font-size: 16px;
+            font-size: 1rem;
         }
-        .option-btn:hover { background: #f0f0f0; }
+        .option-btn:hover:not([disabled]) { background: #e0e0e0; }
+        .option-btn:disabled { cursor: default; }
+
+        #hint-btn {
+            background: none;
+            border: 1px dashed black;
+            color: black;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        #hint-text {
+            font-style: italic;
+            margin-bottom: 15px;
+            display: none;
+            padding: 10px;
+            border-left: 3px solid black;
+        }
+
         #feedback {
             margin-top: 20px;
-            padding: 15px;
-            border-radius: 4px;
-            font-weight: bold;
+            padding: 20px;
+            border: 2px solid black;
+            font-weight: 500;
         }
-        .correct { background-color: #d4edda; border: 1px solid #c3e6cb; }
-        .incorrect { background-color: #f8d7da; border: 1px solid #f5c6cb; }
-        button#next-btn {
+        .correct { background-color: #e6ffed; }
+        .incorrect { background-color: #ffeef0; }
+        
+        #next-btn, .restart-btn {
             margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #007bff;
+            padding: 12px;
+            background-color: black;
             color: white;
             border: none;
             border-radius: 4px;
             cursor: pointer;
+            width: 100%;
         }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
 
 <div id="quiz-container">
-    <div id="quiz-header">
-        <h2 id="question-text">Loading Question...</h2>
-        <p id="question-count"></p>
+    <h1>Physics 20: Work & Energy</h1>
+    
+    <div id="quiz-content">
+        <h2 id="question-text">Loading...</h2>
+        <button id="hint-btn" onclick="toggleHint()">Show Hint</button>
+        <div id="hint-text"></div>
+        <div id="options-container"></div>
+        <div id="feedback" class="hidden"></div>
+        <button id="next-btn" class="hidden">Continue</button>
     </div>
 
-    <div id="options-container"></div>
-
-    <div id="feedback" class="hidden"></div>
-    <button id="next-btn" class="hidden">Next Question</button>
-
     <div id="results-container" class="hidden">
-        <h2>Quiz Complete!</h2>
-        <p id="score-text"></p>
-        <hr>
-        <h3>Common Mistakes Review:</h3>
-        <ul id="mistakes-review">
-            <li><strong>Conservation:</strong> Forgetting to account for initial velocity in energy equations ($v_i^2$).</li>
-            <li><strong>Efficiency:</strong> Using total energy instead of Power ($P=Fv$) for constant velocity scenarios.</li>
-            <li><strong>Springs:</strong> Forgetting that energy is proportional to the square of compression ($x^2$).</li>
-            <li><strong>Inclines:</strong> Neglecting the work done against friction ($W_f = F_f \cdot d$) or the vertical height component.</li>
+        <h2>Review Complete</h2>
+        <p id="score-text" style="font-size: 1.5rem; font-weight: bold;"></p>
+        <hr style="border: 1px solid black;">
+        <h3>Key Takeaways for Diploma Prep:</h3>
+        <ul>
+            <li>Check if the velocity is constant ($W_{net}=0$).</li>
+            <li>Energy is scalar; directions don't matter for total energy, but they matter for forces.</li>
+            <li>Efficiency is always less than 100% in a non-ideal system.</li>
         </ul>
-        <button onclick="location.reload()">Restart Quiz</button>
+        <button class="restart-btn" onclick="location.reload()">Restart Quiz</button>
     </div>
 </div>
 
 <script>
     const quizData = [
         {
-            q: "A roller coaster car of mass m starts at height h with speed v. It climbs a second hill of height 0.5h. Neglecting friction, what is the speed at the top of the second hill?",
-            options: ["√(v² + gh)", "v + √gh", "√(v² + 2gh)", "√(v² - gh)"],
-            correct: 0,
-            feedback: "Correct! Energy conservation: (0.5mv² + mgh) = (0.5mv₂² + mg(0.5h)). Solving for v₂ gives √(v² + gh)."
+            q: "1. A car (m) at height h with speed v climbs a second hill of height 0.5h. Neglecting friction, what is the speed at the top of the second hill?",
+            hint: "Use Conservation of Mechanical Energy: E_total_initial = E_total_final.",
+            options: [
+                { text: "√(v² + gh)", feedback: "Correct! The loss of potential energy (mgh - 0.5mgh) adds to the kinetic energy.", correct: true },
+                { text: "v + √gh", feedback: "Incorrect. You cannot add velocities directly. Energy relates to the square of velocity.", correct: false },
+                { text: "√(v² + 2gh)", feedback: "Incorrect. This would be the velocity at the very bottom (height 0).", correct: false },
+                { text: "√(v² - gh)", feedback: "Incorrect. This would imply the car gained height or lost energy.", correct: false }
+            ]
         },
         {
-            q: "An electric motor lifts a 50kg crate at a constant 2.0m/s. If the motor is rated at 1.5kW, what is the efficiency?",
-            options: ["33.3%", "65.4%", "1.53%", "88.1%"],
-            correct: 1,
-            feedback: "Correct! P_out = Fv = (50 * 9.81) * 2 = 981W. Efficiency = 981 / 1500 = 65.4%."
+            q: "2. An electric motor lifts a 50.0 kg crate at a constant 2.00 m/s. If the motor is rated at 1.50 kW, what is its efficiency?",
+            hint: "Output power is P = Fv. Efficiency is (Power Out / Power In) x 100.",
+            options: [
+                { text: "33.3%", feedback: "Incorrect. Did you forget to multiply mass by gravity (9.81)?", correct: false },
+                { text: "65.4%", feedback: "Correct! P_out = 981W. 981 / 1500 = 0.654.", correct: true },
+                { text: "1.53%", feedback: "Incorrect. Check your units. 1.50 kW is 1500 Watts.", correct: false },
+                { text: "98.1%", feedback: "Incorrect. This calculation missed the ratio against the 1.50 kW input.", correct: false }
+            ]
         },
         {
-            q: "A block is pushed at a constant velocity across a rough horizontal surface. What is the net work done?",
-            options: ["Positive", "Negative", "Zero", "Depends on mass"],
-            correct: 2,
-            feedback: "Correct! Constant velocity means ΔEk = 0. By the Work-Energy Theorem, W_net must be zero."
+            q: "3. A block is pushed at a constant velocity across a rough horizontal surface. What is the net work done?",
+            hint: "Net work is equal to the change in kinetic energy (ΔEk).",
+            options: [
+                { text: "Positive", feedback: "Incorrect. Positive work would mean the object is speeding up.", correct: false },
+                { text: "Negative", feedback: "Incorrect. Negative work would mean the object is slowing down.", correct: false },
+                { text: "Zero", feedback: "Correct! Constant velocity means ΔEk = 0, so W_net = 0.", correct: true },
+                { text: "Not enough info", feedback: "Incorrect. Constant velocity is a clear indicator that forces are balanced.", correct: false }
+            ]
         },
         {
-            q: "A spring is compressed distance x to launch a ball. If compression is doubled to 2x, how much higher will the ball go?",
-            options: ["2x higher", "4x higher", "8x higher", "16x higher"],
-            correct: 1,
-            feedback: "Correct! Elastic potential energy is proportional to x². Doubling x quadruples the energy."
+            q: "4. A spring is compressed distance x. If the compression is doubled to 2x, how does the maximum height reached change?",
+            hint: "Elastic Potential Energy formula is Ep = ½kx².",
+            options: [
+                { text: "2 times higher", feedback: "Incorrect. Compression is squared in the energy formula.", correct: false },
+                { text: "4 times higher", feedback: "Correct! (2x)² = 4x², so there is 4 times the energy available.", correct: true },
+                { text: "8 times higher", feedback: "Incorrect. That would imply a cubic relationship (x³).", correct: false },
+                { text: "16 times higher", feedback: "Incorrect. That would imply x to the power of 4.", correct: false }
+            ]
         },
         {
-            q: "How much work is done pushing a 10kg box 5.0m up a 30° incline (μ=0.20) at constant speed?",
-            options: ["245 J", "85 J", "330 J", "490 J"],
-            correct: 2,
-            feedback: "Correct! Total work = Work against gravity (mgh) + Work against friction (Ff * d)."
+            q: "5. A student pushes a 10.0 kg box 5.00 m up a 30° incline (μ=0.200) at constant speed. Work done by the student is:",
+            hint: "Student work = ΔEp + Work against Friction.",
+            options: [
+                { text: "245 J", feedback: "Incorrect. This is only the gain in Potential Energy (mgh).", correct: false },
+                { text: "85.0 J", feedback: "Incorrect. This is only the work done against friction.", correct: false },
+                { text: "330 J", feedback: "Correct! Total Work = 245J (gravity) + 85J (friction) = 330J.", correct: true },
+                { text: "490 J", feedback: "Incorrect. This calculation assumed a vertical lift of 5.00m.", correct: false }
+            ]
         }
     ];
 
     let currentQuestion = 0;
     let score = 0;
 
-    const questionText = document.getElementById('question-text');
-    const optionsContainer = document.getElementById('options-container');
-    const feedbackDiv = document.getElementById('feedback');
-    const nextBtn = document.getElementById('next-btn');
-    const resultsContainer = document.getElementById('results-container');
-    const scoreText = document.getElementById('score-text');
+    function toggleHint() {
+        const hintText = document.getElementById('hint-text');
+        hintText.style.display = (hintText.style.display === 'block') ? 'none' : 'block';
+    }
 
     function loadQuestion() {
         const q = quizData[currentQuestion];
-        questionText.innerText = q.q;
-        optionsContainer.innerHTML = '';
-        feedbackDiv.classList.add('hidden');
-        nextBtn.classList.add('hidden');
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('hint-text').innerText = q.hint;
+        document.getElementById('hint-text').style.display = 'none';
+        document.getElementById('hint-btn').innerText = "Show Hint";
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('feedback').classList.add('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
 
         q.options.forEach((opt, index) => {
             const btn = document.createElement('button');
-            btn.innerText = opt;
+            btn.innerText = opt.text;
             btn.classList.add('option-btn');
-            btn.onclick = () => checkAnswer(index);
-            optionsContainer.appendChild(btn);
+            btn.onclick = () => checkAnswer(opt);
+            container.appendChild(btn);
         });
     }
 
-    function checkAnswer(index) {
-        const q = quizData[currentQuestion];
+    function checkAnswer(option) {
         const buttons = document.querySelectorAll('.option-btn');
         buttons.forEach(b => b.disabled = true);
 
+        const feedbackDiv = document.getElementById('feedback');
         feedbackDiv.classList.remove('hidden');
-        if(index === q.correct) {
+        feedbackDiv.innerText = option.feedback;
+        
+        if(option.correct) {
             score++;
-            feedbackDiv.innerText = q.feedback;
             feedbackDiv.className = 'correct';
         } else {
-            feedbackDiv.innerText = "Incorrect. " + q.feedback;
             feedbackDiv.className = 'incorrect';
         }
-        nextBtn.classList.remove('hidden');
+        document.getElementById('next-btn').classList.remove('hidden');
     }
 
-    nextBtn.onclick = () => {
+    document.getElementById('next-btn').onclick = () => {
         currentQuestion++;
         if(currentQuestion < quizData.length) {
             loadQuestion();
         } else {
-            showResults();
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('score-text').innerText = `Score: ${score} / ${quizData.length}`;
         }
     };
-
-    function showResults() {
-        document.getElementById('quiz-header').classList.add('hidden');
-        optionsContainer.classList.add('hidden');
-        feedbackDiv.classList.add('hidden');
-        nextBtn.classList.add('hidden');
-        resultsContainer.classList.remove('hidden');
-        scoreText.innerText = `You scored ${score} out of ${quizData.length}!`;
-    }
 
     loadQuestion();
 </script>
